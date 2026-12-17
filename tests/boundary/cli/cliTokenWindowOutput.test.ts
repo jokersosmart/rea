@@ -1,6 +1,7 @@
 import { captureOutput } from "../../support/cli/capturedOutput.js";
 import { registerCliCommand } from "../../../src/cli/commandRegistry.js";
 import { createCommandCli } from "../../support/cli/commandCli.js";
+import { createCliShell } from "../../../src/cli/cliShell.js";
 import { Writable } from "node:stream";
 
 import { estimateTokenCount } from "tokenx";
@@ -228,7 +229,12 @@ describe("token windows and CLI presentation policy", () => {
             parseCliOutputArguments(argv),
             destination,
           )!;
-          const cli = createCommandCli(output);
+          // This fixture tests result visibility, not cached update notices.
+          const cli = createCliShell({
+            selectedEnvironment: { NO_UPDATE_NOTIFIER: "1" },
+            registrations: [],
+            resultOutput: output,
+          });
           registerCliCommand(cli, "fixture", {
             outputPolicy: "agent-only",
             run: () => ({ value: "😀é".repeat(100) }),
